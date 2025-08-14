@@ -7,7 +7,7 @@ import re
 import sys
 import time
 from contextlib import asynccontextmanager
-from typing import List
+from typing import List, Optional
 
 import grpc
 import uvicorn
@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 class HaikuRequest(BaseModel):
     sql: str
-    theme: str = None
+    theme: Optional[str] = None
 
 
 class HaikuResponse(BaseModel):
@@ -55,7 +55,7 @@ class HaikuGateway:
         }
 
     async def transform_sql_to_haiku(
-        self, sql: str, theme: str = None
+        self, sql: str, theme: Optional[str] = None
     ) -> HaikuResponse:
         start_time = time.time()
 

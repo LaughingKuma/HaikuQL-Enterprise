@@ -16,9 +16,9 @@ import (
 
 type meterServer struct {
 	pb.UnimplementedMeterServer
-	sc      *SyllableCounter
-	reqCnt  prometheus.Counter
-	reqDur  prometheus.Histogram
+	sc     *SyllableCounter
+	reqCnt prometheus.Counter
+	reqDur prometheus.Histogram
 }
 
 var (
@@ -38,17 +38,17 @@ func (s *meterServer) Count(ctx context.Context, req *pb.MeterReq) (*pb.MeterRes
 		reqCounter.Inc()
 		reqDuration.Observe(time.Since(start).Seconds())
 	}()
-	
+
 	if len(req.Words) == 0 {
 		return &pb.MeterResp{Syllables: []int32{}}, nil
 	}
-	
+
 	counts := s.sc.BatchCount(req.Words)
 	syllables := make([]int32, len(counts))
 	for i, count := range counts {
 		syllables[i] = int32(count)
 	}
-	
+
 	return &pb.MeterResp{Syllables: syllables}, nil
 }
 
@@ -58,18 +58,18 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to listen: %v", err)
 	}
-	
+
 	sc := NewSyllableCounter()
 	s := grpc.NewServer()
 	pb.RegisterMeterServer(s, &meterServer{sc: sc})
-	
+
 	// metrics server
 	go func() {
 		http.Handle("/metrics", promhttp.Handler())
 		log.Printf("metrics server listening on :9102")
 		http.ListenAndServe(":9102", nil)
 	}()
-	
+
 	log.Printf("syllable meter service listening on :50051")
 	if err := s.Serve(lis); err != nil {
 		log.Fatalf("failed to serve: %v", err)

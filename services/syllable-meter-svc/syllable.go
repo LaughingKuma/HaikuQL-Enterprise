@@ -41,7 +41,7 @@ func (sc *SyllableCounter) Count(word string) int {
 	if word == "" {
 		return 0
 	}
-	
+
 	w := strings.ToLower(strings.TrimSpace(word))
 	// handle contractions - just remove apostrophe for most cases
 	if strings.Contains(w, "'") {
@@ -62,7 +62,7 @@ func (sc *SyllableCounter) Count(word string) int {
 			return totalSyllables
 		}
 	}
-	
+
 	return sc.countSyllablesInPart(w)
 }
 
@@ -71,21 +71,21 @@ func (sc *SyllableCounter) countSyllablesInPart(w string) int {
 	if count, exists := sc.exc[w]; exists {
 		return count
 	}
-	
+
 	// count vowel clusters
 	count := 0
 	inVowel := false
-	
+
 	for i, r := range w {
 		isVowel := r == 'a' || r == 'e' || r == 'i' || r == 'o' || r == 'u' || r == 'y'
-		
+
 		if isVowel && !inVowel {
 			count++
 			inVowel = true
 		} else if !isVowel {
 			inVowel = false
 		}
-		
+
 		// handle special vowel transitions within clusters
 		if i > 0 && isVowel && inVowel {
 			prev := rune(w[i-1])
@@ -95,7 +95,7 @@ func (sc *SyllableCounter) countSyllablesInPart(w string) int {
 			}
 		}
 	}
-	
+
 	// silent e: remove if final e after consonant but keep if word would have 0 syllables
 	if strings.HasSuffix(w, "e") && len(w) > 1 && count > 1 {
 		prev := rune(w[len(w)-2])
@@ -111,11 +111,11 @@ func (sc *SyllableCounter) countSyllablesInPart(w string) int {
 			}
 		}
 	}
-	
+
 	if count == 0 {
 		count = 1
 	}
-	
+
 	return count
 }
 
@@ -123,7 +123,7 @@ func (sc *SyllableCounter) BatchCount(words []string) []int {
 	if len(words) > 128 {
 		words = words[:128] // limit per spec
 	}
-	
+
 	result := make([]int, len(words))
 	for i, word := range words {
 		result[i] = sc.Count(word)
