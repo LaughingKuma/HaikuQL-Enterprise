@@ -1,0 +1,29 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # Add rules here when needed
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'syllable-meter-svc'
+    static_configs:
+      - targets: ['syllable-meter-svc:9102']
+    metrics_path: '/metrics'
+    scrape_interval: 5s
+
+  - job_name: 'metaphor-orchestrator'
+    static_configs:
+      - targets: ['metaphor-orchestrator:9103']
+    metrics_path: '/metrics'
+    scrape_interval: 5s
+
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 5s

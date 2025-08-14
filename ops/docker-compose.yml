@@ -1,0 +1,112 @@
+version: '3.8'
+
+services:
+  # Core microservices
+  syllable-meter-svc:
+    build:
+      context: ../services/syllable-meter-svc
+      dockerfile: Dockerfile
+    ports:
+      - "50051:50051"  # gRPC
+      - "9102:9102"    # metrics
+    environment:
+      - GO_ENV=production
+    healthcheck:
+      test: ["CMD", "grpc_health_probe", "-addr=:50051"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - haikuql-network
+
+  metaphor-orchestrator:
+    build:
+      context: ../services/metaphor-orchestrator
+      dockerfile: Dockerfile
+    ports:
+      - "50052:50052"  # gRPC
+      - "9103:9103"    # metrics
+    environment:
+      - NODE_ENV=production
+      - FLAG_FAMILY=seas  # default theme
+    depends_on:
+      - syllable-meter-svc
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:9103', (res) => process.exit(res.statusCode === 200 ? 0 : 1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - haikuql-network
+
+  api-gateway:
+    build:
+      context: ../services/api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"    # HTTP API
+    environment:
+      - PYTHONPATH=/app
+      - METER_SERVICE_URL=syllable-meter-svc:50051
+      - ORCHESTRATOR_SERVICE_URL=metaphor-orchestrator:50052
+    depends_on:
+      - syllable-meter-svc
+      - metaphor-orchestrator
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - haikuql-network
+
+  # Observability stack
+  prometheus:
+    image: prom/prometheus:v2.40.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - haikuql-network
+
+  tempo:
+    image: grafana/tempo:2.3.0
+    command: [ "-config.file=/etc/tempo.yaml" ]
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml:ro
+      - tempo_data:/tmp/tempo
+    ports:
+      - "3200:3200"   # tempo
+      - "4317:4317"   # otlp grpc
+    networks:
+      - haikuql-network
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=haikuql123
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana-dashboards:/etc/grafana/provisioning/dashboards:ro
+    networks:
+      - haikuql-network
+
+networks:
+  haikuql-network:
+    driver: bridge
+
+volumes:
+  prometheus_data:
+  tempo_data:
+  grafana_data:
