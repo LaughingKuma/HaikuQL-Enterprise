@@ -21,18 +21,21 @@ WORKDIR /app
 # Install curl for health checks
 RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 
-# Copy dependencies from builder
-COPY --from=builder /root/.local /root/.local
+# Non-root user for security
+RUN useradd --create-home --shell /bin/bash app
+
+# Copy dependencies to app user location
+COPY --from=builder /root/.local /home/app/.local
+RUN chown -R app:app /home/app/.local
 
 # Copy application
 COPY services/api-gateway .
+RUN chown -R app:app /app
 
-# Non-root user for security
-RUN useradd --create-home --shell /bin/bash app && chown -R app:app /app
 USER app
 
 # Make sure Python can find local packages
-ENV PATH=/root/.local/bin:$PATH
+ENV PATH=/home/app/.local/bin:$PATH
 ENV PYTHONPATH=/app
 
 EXPOSE 8000
