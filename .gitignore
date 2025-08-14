@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+vendor/
+
+# Build artifacts
+dist/
+build/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Generated code
+proto/generated/
+*_pb2.py
+*_pb2_grpc.py
+*.pb.go
+*_grpc_pb.js
+*_pb.js
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Docker
+.docker/
+
+# Testing
+coverage/
+.coverage
+.pytest_cache/
+.go-build/
+
+# Observability data
+prometheus_data/
+tempo_data/
+grafana_data/

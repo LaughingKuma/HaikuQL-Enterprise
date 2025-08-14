@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package haikuql.v1;
+
+option go_package = "github.com/haikuql/proto/generated";
+
+// Request for syllable counting operation
+message MeterReq {
+  repeated string words = 1;  // Words to count syllables for (max 128)
+}
+
+// Response containing syllable counts
+message MeterResp {
+  repeated int32 syllables = 1;  // Syllable count for each word
+}
+
+// Syllable counting service for haiku meter validation
+service Meter {
+  // Count syllables for provided words
+  // length(words) == length(syllables) in response
+  rpc Count (MeterReq) returns (MeterResp);
+}

@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package haikuql.v1;
+
+option go_package = "github.com/haikuql/proto/generated";
+
+// SQL intent analysis (stub for future phases)
+message Intent {
+  string kind = 1;           // Query type (SELECT, INSERT, etc.)
+  repeated string tables = 2; // Referenced table names
+}
+
+// Request for metaphor selection
+message MetaReq {
+  Intent intent = 1;        // SQL analysis context
+  string theme_override = 2; // Optional theme override (seas|stars|silos)
+}
+
+// Metaphor token collection
+message Metaphor {
+  string family = 1;        // Theme family name
+  repeated string tokens = 2; // Metaphor tokens (minimum 4 required)
+}
+
+// Metaphor orchestration service for thematic haiku generation
+service Orchestrator {
+  // Choose appropriate metaphor tokens based on intent and theme
+  rpc Choose (MetaReq) returns (Metaphor);
+}
