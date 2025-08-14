@@ -1,0 +1,10 @@
+{
+  "family": "stars",
+  "tokens": [
+    "census of stars",
+    "quiet constellations",
+    "nebula ledger",
+    "small bowls of dark"
+  ],
+  "fallbacks": ["whispers", "softly", "hums", "at dawn", "low light"]
+}

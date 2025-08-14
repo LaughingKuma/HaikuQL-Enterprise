@@ -1,0 +1,10 @@
+{
+  "family": "seas",
+  "tokens": [
+    "census of waves",
+    "quiet tide pools",
+    "salt ledger",
+    "small boats drift"
+  ],
+  "fallbacks": ["whispers", "softly", "hums", "at dawn", "low light"]
+}

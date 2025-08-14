@@ -1,0 +1,10 @@
+{
+  "family": "silos",
+  "tokens": [
+    "census of grain",
+    "quiet storage halls",
+    "harvest ledger",
+    "small towers stand"
+  ],
+  "fallbacks": ["whispers", "softly", "hums", "at dawn", "low light"]
+}

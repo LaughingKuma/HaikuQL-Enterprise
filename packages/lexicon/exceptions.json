@@ -1,0 +1,19 @@
+{
+  "queue": 1,
+  "joined": 1,
+  "regex": 2,
+  "limit": 2,
+  "average": 3,
+  "constellations": 4,
+  "galaxies": 4,
+  "nebula": 3,
+  "lantern": 2,
+  "census": 2,
+  "quiet": 2,
+  "ledger": 2,
+  "towers": 2,
+  "storage": 2,
+  "harvest": 2,
+  "whispers": 2,
+  "softly": 2
+}
