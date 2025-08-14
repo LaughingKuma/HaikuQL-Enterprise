@@ -126,23 +126,40 @@ class HaikuGateway:
         return max(1, count)
 
     def adjust_syllables(self, lines: List[str], syllables: List[int]) -> List[str]:
-        # adjust lines to meet 5-7-5 pattern
+        # ENTERPRISE CRITICAL: MUST ENFORCE 5-7-5 PATTERN
         target = [5, 7, 5]
         adjusted = []
         
+        # One-syllable fillers for precise adjustment
+        fillers = ['soft', 'deep', 'slow', 'still', 'bright', 'dark', 'wide', 'thin']
+        
         for i, (line, actual, target_count) in enumerate(zip(lines, syllables, target)):
+            words = line.split()
+            
             if actual == target_count:
                 adjusted.append(line)
             elif actual < target_count:
-                # add filler words
+                # Add exact number of one-syllable fillers needed
                 diff = target_count - actual
-                fillers = ['softly', 'gently', 'slowly'][:diff]
-                adjusted.append(f"{line} {' '.join(fillers)}")
+                needed_fillers = fillers[:diff] if diff <= len(fillers) else fillers * ((diff // len(fillers)) + 1)
+                adjusted.append(f"{line} {' '.join(needed_fillers[:diff])}")
             else:
-                # remove words or truncate
-                words = line.split()
-                while len(words) > 1 and sum(self.estimate_syllables(w) for w in words) > target_count:
+                # Remove words until we hit target syllables exactly
+                while len(words) > 0:
+                    current_syllables = sum(self.estimate_syllables(w) for w in words)
+                    if current_syllables <= target_count:
+                        # If still short, add fillers
+                        if current_syllables < target_count:
+                            diff = target_count - current_syllables
+                            needed_fillers = fillers[:diff]
+                            words.extend(needed_fillers)
+                        break
                     words.pop()
+                
+                # Ensure we have at least one word
+                if not words:
+                    words = fillers[:target_count]
+                    
                 adjusted.append(' '.join(words))
         
         return adjusted
