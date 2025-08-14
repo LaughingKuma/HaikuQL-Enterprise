@@ -21,8 +21,8 @@ services:
 
   metaphor-orchestrator:
     build:
-      context: ../services/metaphor-orchestrator
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: services/metaphor-orchestrator/Dockerfile
     ports:
       - "50052:50052"  # gRPC
       - "9103:9103"    # metrics
@@ -41,8 +41,8 @@ services:
 
   api-gateway:
     build:
-      context: ../services/api-gateway
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: services/api-gateway/Dockerfile
     ports:
       - "8000:8000"    # HTTP API
     environment:

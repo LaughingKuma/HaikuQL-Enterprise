@@ -9,8 +9,8 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies
-COPY requirements.txt .
+# Copy and install Python dependencies
+COPY services/api-gateway/requirements.txt .
 RUN pip install --no-cache-dir --user -r requirements.txt
 
 # Final stage - minimal runtime
@@ -25,7 +25,7 @@ RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /root/.local /root/.local
 
 # Copy application
-COPY . .
+COPY services/api-gateway .
 
 # Non-root user for security
 RUN useradd --create-home --shell /bin/bash app && chown -R app:app /app
