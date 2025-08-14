@@ -50,9 +50,9 @@ test:
 # Lint all code
 lint:
 	@echo "Linting HaikuQL Enterprise codebase..."
-	@cd services/syllable-meter-svc && go vet ./... && golangci-lint run
+	@cd services/syllable-meter-svc && go vet ./... && ~/.local/bin/golangci-lint run
 	@cd services/metaphor-orchestrator && npm run lint
-	@cd services/api-gateway && flake8 . && mypy .
+	@cd services/api-gateway && source venv/bin/activate && flake8 . && mypy .
 	@echo "Code quality validated"
 
 # Clean build artifacts
